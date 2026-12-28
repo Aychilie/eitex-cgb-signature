@@ -1,0 +1,33 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:type="TaskPaneApp">
+
+  <Id>8d31b7a2-6c45-4e91-9a23-5f72c1d8e604</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>EiTEX TQM</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+
+  <DisplayName DefaultValue="EiTEX CGB Signature"/>
+  <Description DefaultValue="Insert authorized signatures into EiTEX Course Guide Books."/>
+
+  <IconUrl DefaultValue="https://www.microsoft.com/favicon.ico"/>
+  <HighResolutionIconUrl DefaultValue="https://www.microsoft.com/favicon.ico"/>
+  <SupportUrl DefaultValue="https://github.com/Aychilie/eitex-cgb-signature"/>
+
+  <AppDomains>
+    <AppDomain>https://aychilie.github.io</AppDomain>
+  </AppDomains>
+
+  <Hosts>
+    <Host Name="Document"/>
+  </Hosts>
+
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://aychilie.github.io/eitex-cgb-signature/"/>
+  </DefaultSettings>
+
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>
