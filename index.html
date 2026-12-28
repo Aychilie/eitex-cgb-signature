@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EiTEX CGB Signature</title>
+
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      color: #222;
+    }
+    h2 { color: #174a7e; }
+    button {
+      padding: 10px 16px;
+      margin-top: 12px;
+      background: #174a7e;
+      color: white;
+      border: 0;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #status {
+      margin-top: 15px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>EiTEX CGB Signature</h2>
+  <p>Select the scanned teacher signature.</p>
+
+  <input type="file" id="signatureFile" accept="image/png,image/jpeg">
+
+  <br>
+  <button id="insertButton" disabled>
+    Insert Teacher Signature
+  </button>
+
+  <p id="status">Loading Word add-in...</p>
+
+  <script>
+    let wordReady = false;
+
+    Office.onReady((info) => {
+      if (info.host === Office.HostType.Word) {
+        wordReady = true;
+        document.getElementById("insertButton").disabled = false;
+        document.getElementById("status").textContent =
+          "Ready to insert signature.";
+      }
+    });
+
+    document.getElementById("insertButton").onclick = async () => {
+      const file = document.getElementById("signatureFile").files[0];
+      const status = document.getElementById("status");
+
+      if (!wordReady) {
+        status.textContent = "Word is not ready.";
+        return;
+      }
+
+      if (!file) {
+        status.textContent = "Please select a signature image.";
+        return;
+      }
+
+      if (!["image/png", "image/jpeg"].includes(file.type)) {
+        status.textContent = "Please select a PNG or JPEG image.";
+        return;
+      }
+
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const base64 = dataUrl.split(",")[1];
+
+        await Word.run(async (context) => {
+          const controls =
+            context.document.contentControls.getByTitle(
+              "TeacherSignature"
+            );
+
+          controls.load("items");
+          await context.sync();
+
+          if (controls.items.length !== 1) {
+            throw new Error(
+              "Expected one TeacherSignature control; found " +
+              controls.items.length
+            );
+          }
+
+          controls.items[0].insertInlinePictureFromBase64(
+            base64,
+            Word.InsertLocation.replace
+          );
+
+          await context.sync();
+        });
+
+        status.textContent = "Teacher signature inserted successfully.";
+      } catch (error) {
+        status.textContent = "Insertion failed: " + error.message;
+      }
+    };
+  </script>
+</body>
+</html>
